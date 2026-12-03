@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: pharmacy_tp3_db
+    restart: always
+    environment:
+      POSTGRES_DB: pharmacy_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pharmacy_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
+
+  web:
+    build: .
+    container_name: pharmacy_tp3_web
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+      - DB_NAME=pharmacy_db
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DJANGO_SECRET_KEY=daam-tp3-django-pharmastore-secret-key-2026
+      - ALLOWED_HOSTS=*
+    volumes:
+      - .:/app
+
+volumes:
+  pgdata:
